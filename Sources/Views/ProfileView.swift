@@ -5,6 +5,7 @@ struct ProfileView: View {
     @StateObject private var userProfile = UserProfileManager()
 
     @State private var showingZodiacPicker = false
+    @State private var showingThemePicker = false
 
     var body: some View {
         NavigationStack {
@@ -29,6 +30,9 @@ struct ProfileView: View {
         }
         .sheet(isPresented: $showingZodiacPicker) {
             ZodiacPickerSheet(selectedSign: $userProfile.zodiacSign, isPresented: $showingZodiacPicker)
+        }
+        .sheet(isPresented: $showingThemePicker) {
+            ThemePickerSheet(isPresented: $showingThemePicker)
         }
     }
 
@@ -117,14 +121,19 @@ struct ProfileView: View {
             VStack(spacing: 0) {
                 // Theme Toggle
                 SettingsRow(
-                    icon: themeManager.currentTheme == .dark ? "moon.fill" : "sun.max.fill",
-                    title: "Dark Mode",
+                    icon: "paintpalette.fill",
+                    title: "App Theme",
                     trailing: {
-                        Toggle("", isOn: Binding(
-                            get: { themeManager.currentTheme == .dark },
-                            set: { _ in themeManager.toggle() }
-                        ))
-                        .labelsHidden()
+                        Button(action: { showingThemePicker = true }) {
+                            HStack {
+                                Text(themeManager.themeDisplayName)
+                                    .font(.caption)
+                                    .foregroundColor(themeManager.colors.primary)
+                                Image(systemName: "chevron.right")
+                                    .font(.caption)
+                                    .foregroundColor(themeManager.colors.textSecondary)
+                            }
+                        }
                     }
                 )
 
@@ -313,6 +322,110 @@ class UserProfileManager: ObservableObject {
 
 private struct UserProfileData: Codable {
     var zodiacSign: ZodiacSign
+}
+
+struct ThemePickerSheet: View {
+    @EnvironmentObject var themeManager: ThemeManager
+    @Binding var isPresented: Bool
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(AppTheme.allCases, id: \.rawValue) { theme in
+                    Button(action: {
+                        themeManager.currentTheme = theme
+                        isPresented = false
+                    }) {
+                        HStack {
+                            ThemePreviewCard(theme: theme)
+                                .frame(width: 60, height: 40)
+
+                            VStack(alignment: .leading) {
+                                Text(theme.rawValue)
+                                    .font(.headline)
+                                    .foregroundColor(themeManager.colors.textPrimary)
+                                Text(themeDescription(theme))
+                                    .font(.caption)
+                                    .foregroundColor(themeManager.colors.textSecondary)
+                            }
+
+                            Spacer()
+
+                            if themeManager.currentTheme == theme {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundColor(themeManager.colors.primary)
+                            }
+                        }
+                        .padding(.vertical, 8)
+                    }
+                }
+            }
+            .navigationTitle("Choose Your Vibe")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { isPresented = false }
+                }
+            }
+        }
+    }
+
+    private func themeDescription(_ theme: AppTheme) -> String {
+        switch theme {
+        case .cosmicDark: return "Purple cosmos, mysterious vibes"
+        case .neonGlow: return "Cyberpunk neon, futuristic"
+        case .dreamPastel: return "Soft pink, cute & sweet"
+        case .midnightBlue: return "Deep blue, calm & cool"
+        case .forestSpirit: return "Nature green, earthy"
+        case .sunsetWarm: return "Orange fire, warm energy"
+        case .auroraLight: return "Light mode, aurora colors"
+        case .shadowNoir: return "Minimalist black & white"
+        }
+    }
+}
+
+struct ThemePreviewCard: View {
+    let theme: AppTheme
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 8)
+                .fill(themeBackground(theme))
+
+            RoundedRectangle(cornerRadius: 6)
+                .stroke(themePrimary(theme), lineWidth: 2)
+
+            Circle()
+                .fill(themePrimary(theme).opacity(0.6))
+                .frame(width: 20, height: 20)
+        }
+    }
+
+    private func themeBackground(_ theme: AppTheme) -> Color {
+        switch theme {
+        case .cosmicDark: return Color(hex: "0D0B1E")
+        case .neonGlow: return Color(hex: "0A0A0A")
+        case .dreamPastel: return Color(hex: "FFF5F7")
+        case .midnightBlue: return Color(hex: "0F1629")
+        case .forestSpirit: return Color(hex: "0D1A0D")
+        case .sunsetWarm: return Color(hex: "1A0F0A")
+        case .auroraLight: return Color(hex: "F0F4FF")
+        case .shadowNoir: return Color(hex: "0A0A0A")
+        }
+    }
+
+    private func themePrimary(_ theme: AppTheme) -> Color {
+        switch theme {
+        case .cosmicDark: return Color(hex: "9B5DE5")
+        case .neonGlow: return Color(hex: "00FF88")
+        case .dreamPastel: return Color(hex: "FF9ECD")
+        case .midnightBlue: return Color(hex: "4A90D9")
+        case .forestSpirit: return Color(hex: "4ADE80")
+        case .sunsetWarm: return Color(hex: "FF6B35")
+        case .auroraLight: return Color(hex: "7C3AED")
+        case .shadowNoir: return Color.white
+        }
+    }
 }
 
 #Preview {

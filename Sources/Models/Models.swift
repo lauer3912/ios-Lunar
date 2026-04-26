@@ -150,9 +150,15 @@ enum ZodiacSign: String, CaseIterable, Codable {
     }
 }
 
-enum AppTheme: String, Codable {
-    case dark
-    case light
+enum AppTheme: String, Codable, CaseIterable {
+    case cosmicDark = "Cosmic Dark"
+    case neonGlow = "Neon Glow"
+    case dreamPastel = "Dream Pastel"
+    case midnightBlue = "Midnight Blue"
+    case forestSpirit = "Forest Spirit"
+    case sunsetWarm = "Sunset Warm"
+    case auroraLight = "Aurora Light"
+    case shadowNoir = "Shadow Noir"
 }
 
 enum MoonPhase: String, Codable, CaseIterable {
