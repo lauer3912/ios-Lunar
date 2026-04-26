@@ -207,7 +207,7 @@ struct ProfileView: View {
             .background(themeManager.colors.secondaryBackground)
             .cornerRadius(12)
 
-            Text("Lunar v1.0.0")
+            Text("LunarGo v1.0.0")
                 .font(.caption)
                 .foregroundColor(themeManager.colors.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .center)
